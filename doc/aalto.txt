@@ -1,0 +1,349 @@
+*aalto.txt*  A semantic Vim colorscheme with an OKLCH perceptual color engine
+
+Author:  Michael Dzudzek <https://codeberg.org/micdzu>
+License: MIT
+Requires: Vim 9.0+ with +float. True color (termguicolors) for the full
+          experience; the palette itself is computed either way.
+
+==============================================================================
+CONTENTS                                              *aalto-contents*
+
+    1. Introduction ......................... |aalto-introduction|
+    2. Installation ......................... |aalto-installation|
+    3. Configuration ........................ |aalto-configuration|
+    4. Commands ............................. |aalto-commands|
+    5. Learner Mode ......................... |aalto-learner-mode|
+    6. Terminal Integration ................. |aalto-terminal|
+    7. Highlight groups ..................... |aalto-groups|
+    8. Derived files ........................ |aalto-derived|
+    9. Credits .............................. |aalto-credits|
+
+==============================================================================
+1. INTRODUCTION                                       *aalto-introduction*
+
+aalto.vim is a semantic Vim colorscheme with a perceptual OKLCH color engine.
+It maps code down to four semantic roles and colors them. Everything else —
+keywords, operators, punctuation, variables — renders in neutral foreground.
+
+    definition  >  constant  >  string  >  comment
+
+This hierarchy is enforced perceptually, not just numerically. Each role is
+placed at a deliberate distance from the background, and the engine orders the
+roles by lightness plus a chroma weight (L + 0.4C), so the prominence ordering
+holds across both the dark and the light variant regardless of hue. The
+engine also pushes every text role above a 4.5:1 WCAG contrast floor against
+the background, so a correctly-ordered palette cannot still be uniformly
+illegible.
+
+The palette is drawn from the mature work of Alvar Aalto (1898–1976): Villa
+Mairea, the Experimental House in Muuratsalo, the National Pensions Institute.
+Colors are materials, not hex codes: birch, oxidized copper, ceramic blue,
+plain fabric, and three linoleums from Artek's furniture — black, green and
+light blue. Where a material has an NCS code, the hue of the base color is
+that code's published hue; the engine then recomputes the lightness. The
+README's Sources section gives the code, the published value and the hue for
+every role.
+
+The dark and light variants are separate palettes, not inversions of each
+other: each has its own base table, and the engine places both independently.
+
+    Dark:  winter twilight, interior lit by brass lamps.  bg L ~ 0.22
+    Light: summer interior, bright birch walls.           bg L ~ 0.95
+
+Note: aalto.vim is in maintenance mode. New development happens in aalto.nvim
+(the Neovim port).
+
+==============================================================================
+2. INSTALLATION                                       *aalto-installation*
+
+vim-plug:~ >
+    Plug 'https://codeberg.org/micdzu/aalto.vim'
+<
+
+Native package (Vim 8+):~ >
+    git clone https://codeberg.org/micdzu/aalto.vim.git \
+        ~/.vim/pack/colors/start/aalto.vim
+<
+
+Manual:~ >
+    Copy colors/aalto.vim to ~/.vim/colors/
+<
+
+==============================================================================
+3. CONFIGURATION                                      *aalto-configuration*
+
+Set these variables BEFORE `colorscheme aalto`.
+
+Note that Vim's own default for 'background' is "light" everywhere except
+MS-Windows without a GUI, so set it yourself if you want the dark palette.
+
+The palette follows 'background'. There is no variant option: 'background' is
+the only switch, and the palette and the option can never disagree.
+
+    aalto sets g:colors_name, so Vim re-reads the colorscheme when you change
+    'background' (see |'background'|), and the palette follows. aalto also
+    writes 'background' itself -- the value it already has. That is not
+    decoration: Vim otherwise guesses 'background' from the Normal group's
+    console background color, and in a terminal with fewer than 16 colors
+    the guess can flip the option during the reload and make Vim unload the
+    colorscheme again.
+
+    The write can only ever repeat the value the option holds, so it cannot
+    fight you. That matters: Vim treats a scheme that overwrites
+    'background' during the reload that ":set background=" triggers as one
+    that manages the option behind your back -- it puts the option back to
+    what you typed, deletes g:colors_name and re-applies its own default
+    highlight groups, so the screen fills with Vim's colors and the scheme
+    stays dead until it is sourced again.
+
+The boolean flags below accept 0/1, v:true/v:false, and the strings
+'yes'/'no', 'true'/'false', 'on'/'off' — every spelling a vimrc or a plugin's
+config exporter is likely to hand over. A string means false only if it *is*
+one of '', '0', 'false', 'no', 'off', 'none' or 'disabled'; every other
+string means true. The spelling is matched whole, so 'north' is not read as
+'no'. The flags are normalized at load time.
+
+                                                        *g:aalto_italic_comments*
+g:aalto_italic_comments   bool      Default: 0
+    Set to 1 to italicize comments.
+
+                                                        *g:aalto_italic_keywords*
+g:aalto_italic_keywords   bool      Default: 0
+    Set to 1 to italicize keywords.
+
+                                                        *g:aalto_transparent*
+g:aalto_transparent       bool      Default: 0
+    Set to 1 for transparent backgrounds (guibg = "NONE").
+
+                                                        *g:aalto_learner_mode*
+g:aalto_learner_mode      bool      Default: 0
+    Set to 1 to emphasize grammatical structures (keywords, types, control
+    flow) using the same material palette. See |aalto-learner-mode|.
+
+                                                        *g:aalto_tty_mode*
+g:aalto_tty_mode          bool      Default: auto-detected
+    Force the 16-color console path on or off. See |aalto-terminal|.
+
+    By default aalto decides for itself: the console path is used when $TERM
+    is exactly "linux" and no GUI is running. &t_Co is deliberately not part
+    of that decision — it describes what the terminal claims to support, not
+    what it can display, and reading it used to switch truecolor off in
+    ordinary terminals.
+
+Example:~ >
+    set termguicolors
+    set background=dark
+    let g:aalto_italic_comments = 1
+    colorscheme aalto
+<
+
+==============================================================================
+4. COMMANDS                                           *aalto-commands*
+
+                                                        *:AaltoExportAnsi*
+:AaltoExportAnsi
+    Prints the palette in three generic forms, generated live from the
+    palette for your current 'background':
+
+    - The 16 ANSI slots as a table of hex values, for pasting into whatever
+      your terminal's configuration takes.
+    - xterm OSC escape sequences that set the palette at runtime. These are
+      understood by xterm, iTerm2, kitty, WezTerm, Alacritty, Konsole and
+      most others.
+    - The three data lines the Linux virtual console's `setvtrgb` wants.
+
+    Nothing in the output is written for one specific emulator's config
+    syntax: the OSC sequences set the palette without a copy of it per
+    emulator.
+
+    Must be called after `colorscheme aalto`.
+
+                                                        *:AaltoHealth*
+:AaltoHealth
+    Opens a scratch buffer reporting whether aalto is actually healthy right
+    now: Vim version, +float, termguicolors, $TERM, &t_Co, the active
+    colorscheme, the current config flags, and — the important part — live
+    checks read back off the highlight groups Vim is currently rendering, not
+    off aalto's internal palette:
+
+    - WCAG contrast of each text role (comment/string/constant/definition)
+      against the background, with a warning if the hierarchy is inverted
+    - The signal chain (hint/info/warn/error), each required to clear the
+      previous by at least 0.3
+    - The prominence ordering, using the same metric the engine uses
+      (lightness plus a chroma weight), so the check cannot disagree with
+      the palette it is checking
+    - The UI roles (line numbers, terminal status line) against a 3.0:1 floor
+    - Per-role OKLCH values, noting where chroma had to be reduced to fit sRGB
+    - A light/dark contrast comparison table across the semantic roles
+
+    Each role's hex code is printed next to its check and colored in its
+    own color, so it reads as a swatch rather than just a string.
+
+    Reading live values, rather than the values aalto computed at load
+    time, is deliberate: it is the only way this check can also catch
+    another plugin loaded after aalto silently overwriting one of these
+    groups. A dump of the internal palette would look correct either way.
+
+    Must be called after `colorscheme aalto`.
+
+==============================================================================
+5. LEARNER MODE                                       *aalto-learner-mode*
+
+By default, aalto.vim uses semantic highlighting: keywords, operators, and
+identifiers fade into the neutral birch foreground, while definitions,
+constants, strings, and comments carry color. This is the experienced
+programmer's view — you read by meaning, not by grammar.
+
+When learning a new language, you read by pattern-matching syntax instead.
+Set |g:aalto_learner_mode| to 1 to reassign the same material palette to
+grammatical categories:
+
+    Type, Function           -> definition (ceramic blue)  [unchanged]
+    Structure                -> definition (ceramic blue)
+    Keyword, Statement,      -> constant (oxidized copper)
+    Conditional, Repeat,
+    Exception, StorageClass,
+    Label
+    String, Character        -> string (green linoleum)     [unchanged]
+    Comment                  -> comment (plain fabric)    [unchanged]
+    Identifier, Operator,
+    Delimiter                -> fg (birch)                [unchanged]
+
+Only two things actually move: Structure joins the definition color, and the
+keyword family moves off the neutral foreground onto the oxidized-copper
+accent. Type and Function are already definition-colored in semantic mode.
+
+No new colors are introduced. The same OKLCH weights and hierarchy
+enforcement apply. Return to semantic mode once you read by meaning.
+
+==============================================================================
+6. TERMINAL INTEGRATION                               *aalto-terminal*
+
+A colorscheme is only half a system. If your terminal still uses Solarized
+while Vim uses Aalto, TUI applications will live in a different world.
+
+Use |:AaltoExportAnsi| to print the palette: the 16 slots as hex values,
+xterm OSC sequences that set the palette at runtime, and the data lines
+`setvtrgb` wants on the bare console. The bright variants are derived by
+perceptually nudging base accents toward the foreground color, preserving the
+same material identity under higher intensity.
+
+One table of 16 slots drives both the export and the console fallback, so a
+console remapped with the exported palette and a Vim running aalto on it agree
+on every slot — not only the first eight:
+
+    slot  role              slot  role
+    0     background        8     comment
+    1     error             9     bright error
+    2     string            10    bright string
+    3     warning           11    bright warning
+    4     definition        12    bright definition
+    5     constant          13    bright constant
+    6     info              14    hint
+    7     foreground        15    emphasis text
+
+The slots keep their ANSI positions but carry aalto's semantics: "bright
+black" is the comment gray, "bright cyan" is the hint teal, "bright white" is
+the emphasis color.
+
+Note on the bare Linux console (no X, no terminal emulator): it has no
+true-color support, and its terminfo typically advertises only 8-16 colors.
+aalto.vim detects this automatically (from $TERM and whether a GUI is
+running) and assigns literal ANSI slots 0-15 per role instead of
+approximating through the 256-color cube, using the table above. Set
+|g:aalto_tty_mode| to force that path on or off.
+
+Sixteen fixed slots cannot show a subtle surface, so the groups that carry a
+background fall back to the idioms a 16-color terminal actually understands:
+
+    Visual, VisualNOS, Search,        cterm=reverse
+    PmenuSel, WildMenu, PmenuMatchSel
+    CursorLine, CursorColumn,         cterm=underline
+    ColorColumn
+    Pmenu, PmenuSbar, PmenuThumb       explicit slots
+
+Without this, selection, search and the cursor line all resolved to
+ctermbg 0 — the same color as Normal — and vanished on screen.
+
+Everything else on that console (shell prompt, `ls`/vivid, git, tmux)
+inherits the same remapped palette automatically, as long as it sticks to
+basic ANSI color codes rather than 256-color or truecolor ones. vivid, for
+example, ships a built-in `ansi` theme (`vivid generate ansi`) for exactly
+this case.
+
+==============================================================================
+7. HIGHLIGHT GROUPS                                   *aalto-groups*
+
+The four semantic roles reach the stock Vim groups you would expect:
+
+    Comment                          comment
+    String, Character                string
+    Constant, Number, Float, Boolean constant
+    Function, Type, Typedef,         definition
+    Include, Define, Macro
+    Structure                        definition in learner mode, fg otherwise
+
+The four signal roles reach stock Vim groups too — ErrorMsg, WarningMsg,
+MoreMsg and Directory — so a color is visible in plain Vim, not only in an
+LSP client:
+
+    ErrorMsg                         error
+    WarningMsg                       warning
+    MoreMsg                          info
+    Directory                        hint
+
+The Diagnostic* groups are painted as well, for Neovim and LSP users. They
+are not part of Vim's own diagnostics framework — Vim has no such framework —
+so :AaltoHealth does not read them back; reading them would only prove that
+aalto agrees with itself.
+
+Heading1 through Heading8 carry the eight heading colors, for Markdown,
+org-mode and anything else that uses the generic Heading convention.
+
+StatusLineTerm and StatusLineTermNC carry the emphasis color, so a
+:terminal window's status line no longer keeps Vim's default green
+background.
+
+==============================================================================
+8. DERIVED FILES                                          *aalto-derived*
+
+COLORS.md, aalto.css and aalto-palette.json are generated artefacts. To
+regenerate them from the running scheme:
+
+    AALTO_RTP=. AALTO_OUT=dump.json \
+        vim -u NONE -N -i NONE -es -S tools/dump_palette.vim
+    python3 tools/generate_docs.py dump.json .
+
+The generator recomputes the OKLCH triples, the WCAG contrast ratios and the
+xterm-256 fallback indexes from the hex values, independently of the engine's
+own implementation, so a drift between the two shows up as a wrong number
+rather than as two implementations agreeing on the same mistake. The 16 ANSI
+slots are the exception: they are copied from the engine's own slot table,
+because that table is the single source of truth for the export, the console
+fallback and the TTY path — there is nothing independent to compare it
+against. Do not edit the generated files by hand.
+
+==============================================================================
+9. CREDITS                                            *aalto-credits*
+
+The color philosophy and material references are drawn from two papers by
+Harald Arnkil (Senior University Lecturer, Aalto University School of Arts,
+Design and Architecture):
+
+* "The Colours of Alvar Aalto", Proceedings of the AIC Interim Meeting,
+  Lisbon 2018 — the source of the material-period thesis, the "plain fabric
+  or wood" quote, and the original documentation of the "signature blue."
+
+* "The Colours of Alvar Aalto and Artek: Early influences and evolvement",
+  Proceedings of the ICA Belgium Color Symposium, Ghent 2019 — the source
+  of the NCS measurements inside the NPI HQ and from the Artek furniture
+  archive cited in the README's Sources section.
+
+Where a material has no documented source, the README's material table says
+so explicitly instead of inventing one.
+
+The OKLCH mathematics follow Björn Ottosson's reference implementation
+of the Oklab color space (2020).
+
+ vim:tw=78:ts=8:ft=help:norl:

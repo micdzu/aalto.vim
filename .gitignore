@@ -1,0 +1,13 @@
+# Build artefacts of the dump-and-generate pipeline (tools/dump_palette.vim
+# -> tools/generate_docs.py). They are written into the repo root while
+# regenerating the generated files; they are not source.
+dump.json
+*.tmp
+
+__pycache__/
+*.pyc
+
+# Vim swap/undo leftovers
+.*.swp
+.*.swo
+*.sw?

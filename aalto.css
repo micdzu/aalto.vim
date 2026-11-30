@@ -1,0 +1,74 @@
+/*
+ * aalto.css — CSS custom properties for the aalto color scheme
+ *
+ * Values computed by the OKLCH engine in aalto.vim (Vim 9).
+ * Do not hand-edit: regenerate with the dump pipeline.
+ * Contrast values are WCAG 2.x against the variant background.
+ * Use dark variant under (prefers-color-scheme: dark) and light under light.
+ */
+
+/* aalto dark — computed by the OKLCH engine, hex values canonical */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --aalto-bg: #191A1B;  /* background, normal text background | contrast vs bg: 1.00:1 */
+    --aalto-fg: #EAE1D8;  /* foreground, normal text | contrast vs bg: 13.49:1 */
+    --aalto-fg-dark: #706873;  /* gutter, line numbers, secondary UI text | contrast vs bg: 3.25:1 */
+    --aalto-fg-light: #F5F0E6;  /* emphasized UI text | contrast vs bg: 15.34:1 */
+    --aalto-bg-light: #202830;  /* float/popup background | contrast vs bg: 1.17:1 */
+    --aalto-cursorline: #1E262E;  /* cursor line, color column | contrast vs bg: 1.14:1 */
+    --aalto-selection: #2A333C;  /* visual selection, search hits | contrast vs bg: 1.36:1 */
+    --aalto-bg-float: #202830;  /* alias of bg_light | contrast vs bg: 1.17:1 */
+    --aalto-definition: #6B84D8;  /* function/type/include — ceramic blue | contrast vs bg: 4.91:1 */
+    --aalto-constant: #B47A47;  /* numbers/booleans — oxidized copper | contrast vs bg: 4.83:1 */
+    --aalto-string: #778A71;  /* strings — Artek green linoleum | contrast vs bg: 4.70:1 */
+    --aalto-comment: #858186;  /* comments — plain fabric | contrast vs bg: 4.55:1 */
+    --aalto-error: #E57A73;  /* errors — Artek red linoleum | contrast vs bg: 6.11:1 */
+    --aalto-warn: #AF9239;  /* warnings — patinated bronze | contrast vs bg: 5.80:1 */
+    --aalto-info: #5D98AB;  /* info — Artek light blue linoleum | contrast vs bg: 5.43:1 */
+    --aalto-hint: #5993A5;  /* hints — Artek light blue linoleum, quieter | contrast vs bg: 5.10:1 */
+    --aalto-heading1: #677FD3;  /* org-style heading level 1 | contrast vs bg: 4.61:1 */
+    --aalto-heading2: #B4733A;  /* org-style heading level 2 | contrast vs bg: 4.53:1 */
+    --aalto-heading3: #74876E;  /* org-style heading level 3 | contrast vs bg: 4.51:1 */
+    --aalto-heading4: #628897;  /* org-style heading level 4 | contrast vs bg: 4.55:1 */
+    --aalto-heading5: #6F81BA;  /* org-style heading level 5 | contrast vs bg: 4.59:1 */
+    --aalto-heading6: #A57955;  /* org-style heading level 6 | contrast vs bg: 4.54:1 */
+    --aalto-heading7: #798676;  /* org-style heading level 7 | contrast vs bg: 4.55:1 */
+    --aalto-heading8: #6F868E;  /* org-style heading level 8 | contrast vs bg: 4.55:1 */
+  }
+}
+
+/* aalto light — computed by the OKLCH engine, hex values canonical */
+@media (prefers-color-scheme: light) {
+  :root {
+    --aalto-bg: #F2EDE6;  /* background, normal text background | contrast vs bg: 1.00:1 */
+    --aalto-fg: #2B2740;  /* foreground, normal text | contrast vs bg: 12.29:1 */
+    --aalto-fg-dark: #8E8880;  /* gutter, line numbers, secondary UI text | contrast vs bg: 3.01:1 */
+    --aalto-fg-light: #4A4656;  /* emphasized UI text | contrast vs bg: 7.83:1 */
+    --aalto-bg-light: #D7D4D1;  /* float/popup background | contrast vs bg: 1.27:1 */
+    --aalto-cursorline: #E3E1DD;  /* cursor line, color column | contrast vs bg: 1.12:1 */
+    --aalto-selection: #D1C9BC;  /* visual selection, search hits | contrast vs bg: 1.41:1 */
+    --aalto-bg-float: #D7D4D1;  /* alias of bg_light | contrast vs bg: 1.27:1 */
+    --aalto-definition: #4A60B9;  /* function/type/include — ceramic blue | contrast vs bg: 4.92:1 */
+    --aalto-constant: #875F46;  /* numbers/booleans — oxidized copper | contrast vs bg: 4.80:1 */
+    --aalto-string: #596F52;  /* strings — Artek green linoleum | contrast vs bg: 4.72:1 */
+    --aalto-comment: #6D6B67;  /* comments — plain fabric | contrast vs bg: 4.57:1 */
+    --aalto-error: #943735;  /* errors — Artek red linoleum | contrast vs bg: 6.31:1 */
+    --aalto-warn: #6D5819;  /* warnings — patinated bronze | contrast vs bg: 5.89:1 */
+    --aalto-info: #2B6679;  /* info — Artek light blue linoleum | contrast vs bg: 5.50:1 */
+    --aalto-hint: #316B7D;  /* hints — Artek light blue linoleum, quieter | contrast vs bg: 5.11:1 */
+    --aalto-heading1: #4F66C0;  /* org-style heading level 1 | contrast vs bg: 4.51:1 */
+    --aalto-heading2: #8F6247;  /* org-style heading level 2 | contrast vs bg: 4.50:1 */
+    --aalto-heading3: #597252;  /* org-style heading level 3 | contrast vs bg: 4.56:1 */
+    --aalto-heading4: #4B707E;  /* org-style heading level 4 | contrast vs bg: 4.60:1 */
+    --aalto-heading5: #5769A8;  /* org-style heading level 5 | contrast vs bg: 4.52:1 */
+    --aalto-heading6: #846553;  /* org-style heading level 6 | contrast vs bg: 4.54:1 */
+    --aalto-heading7: #5F6F5B;  /* org-style heading level 7 | contrast vs bg: 4.61:1 */
+    --aalto-heading8: #576F77;  /* org-style heading level 8 | contrast vs bg: 4.57:1 */
+  }
+}
+
+/* Example:
+ *   body { background: var(--aalto-bg); color: var(--aalto-fg); }
+ *   code .fn { color: var(--aalto-definition); }
+ *   code .s  { color: var(--aalto-string); }
+ */
